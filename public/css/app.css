@@ -40,6 +40,20 @@ body {
     border-bottom: 2px solid transparent;
 }
 
+.navbar-links form {
+    margin: 0;
+}
+
+.navbar-link-button {
+    padding: 0 0 .25rem;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: #ffffff;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+}
+
 .navbar-links a.active {
     border-bottom-color: #93c5fd;
 }
