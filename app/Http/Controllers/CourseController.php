@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Course;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -15,10 +16,37 @@ class CourseController extends Controller
     {
         $user = $request->user();
         $courses = $user->role === 'admin'
-            ? Course::query()->get()
-            : $user->courses()->get();
+            ? Course::query()->latest()->get()
+            : $user->courses()->latest()->get();
 
         return view('course.list', compact('courses'));
+    }
+
+    public function search(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $searchInput = $request->query('search', '');
+        $search = is_string($searchInput) ? trim($searchInput) : '';
+        $query = $user->role === 'admin'
+            ? Course::query()
+            : $user->courses();
+
+        if ($search !== '') {
+            $query->where('name', 'like', '%'.$search.'%');
+        }
+
+        $courses = $query->latest()->get()->map(
+            fn (Course $course): array => [
+                'id' => $course->id,
+                'name' => $course->name,
+                'duration' => $course->duration,
+                'fee' => $course->fee,
+                'difficulty' => $course->difficulty,
+                'can_manage' => $user->can('manage-course', $course),
+            ]
+        );
+
+        return response()->json($courses->values());
     }
 
     public function create(): View

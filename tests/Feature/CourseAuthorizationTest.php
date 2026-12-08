@@ -165,7 +165,11 @@ class CourseAuthorizationTest extends TestCase
         $this->actingAs($anotherUser)
             ->get(route('students.index'))
             ->assertOk()
-            ->assertSeeText('Shared Student');
+            ->assertDontSeeText('Shared Student');
+
+        $this->getJson(route('students.data'))
+            ->assertOk()
+            ->assertJsonFragment(['name' => 'Shared Student']);
 
         $this->put(route('students.update', $student), [
             'name' => 'Updated Student',
